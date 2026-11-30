@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lTZgFfg8b/EMmMCqsTLeGV+QduhrzfVvhuTK5GOqHAA='; style-src 'unsafe-inline'; connect-src https://bolls.life https://bible.helloao.org; img-src data: 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xkmCmF2yVkWhGu6aZh4gx07FPUsTtkDp2W0B0w2KfuQ='; style-src 'unsafe-inline'; connect-src https://bolls.life https://bible.helloao.org; img-src data: 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <title>Jesus Bible Study</title>
@@ -76,6 +76,11 @@ button.hntw:hover{background:#15233d}
 .xquote{margin:8px 0 0;font-size:14px;font-style:italic;color:var(--gold);line-height:1.5}
 .xquote a{color:inherit}
 .xoutline{margin-top:10px;font-size:14px}
+.tskcard{border:2px solid var(--gold)}
+.tskcard h2 .tsksub{display:block;font-size:15px;font-weight:normal;color:var(--dim);margin-top:2px}
+.tskcard .xquote{border:1px solid var(--line2);border-left:4px solid var(--gold);border-radius:8px;padding:8px 12px;background:var(--field)}
+#xrefs .xrow{margin-top:10px;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--field)}
+#xrefs .xoutline{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;background:var(--field)}
 .xoutline summary{cursor:pointer;color:var(--gold)}
 .xoutline-row{margin:4px 0 0 18px;line-height:1.45}
 textarea{width:100%;padding:12px;background:var(--field);border:1px solid var(--line2);border-radius:10px;resize:vertical;min-height:110px}
@@ -209,6 +214,8 @@ body.no-speech .needs-speech{display:none !important}
     <label for="t2">Bible 2</label>
     <select id="t2" title="Pick a second Bible version to read next to the first one."></select>
     <button type="button" id="readBtn" class="pill needs-speech" title="Reads the verse out loud in Bible 1. Click again to stop.">Read aloud</button>
+    <label for="voicePick" class="sr">Reading voice</label>
+    <select id="voicePick" class="needs-speech" title="Picks the voice that reads out loud. The most natural-sounding man's voice your web browser has is picked for you. Picking one says a short line so you can hear it. Nothing else changes."></select>
     <button type="button" id="macBtn" class="pill" title="Opens the John MacArthur Sermon Index: type words or a topic and find his free sermons about it with a web search.">&#128218; MacArthur Sermons</button>
     <button type="button" id="myBtn" class="pill" title="Shows the verses you bookmarked, the verses you wrote notes on, and every verse you have studied (you can search it). Click one to open it.">&#11088; My verses</button>
     <button type="button" id="searchBtn" class="pill" title="Search the whole Bible for a word or phrase and see every verse that has it. Click a verse to study it.">&#128269; Search the Bible</button>
@@ -288,8 +295,8 @@ body.no-speech .needs-speech{display:none !important}
     <p class="small" style="margin:12px 0 0">The Greek words are from Brenton's Septuagint. The meaning under each word comes from Thayer's Greek dictionary. Thayer's was made for the New Testament, so some Old Testament words have no meaning shown. The yellow sound-it-out guide is worked out from how the word is spelled in this verse. The Greek was translated from an older Hebrew copy, so it can say a verse a little differently than your English Bible.</p>
   </div>
 
-  <div class="card" title="Other verses that talk about the same thing. Click one to read it in a pop-up without losing your place.">
-    <h2>Verses that go with this one</h2>
+  <div class="card tskcard" title="The Treasury of Scripture Knowledge: other verses that talk about the same thing. Click one to read it in a pop-up without losing your place.">
+    <h2>&#128214; The Treasury of Scripture Knowledge<span class="tsksub">Verses that go with this one</span></h2>
     <p class="hint" style="margin:4px 0 0">From the Treasury of Scripture Knowledge: every verse it lists, its own short notes, and its outline of the chapter. Click a verse to read it in a pop-up.</p>
     <p class="xquote" title="What John MacArthur has said about this book, word for word. The link opens the 2019 interview where he said the first line. Nothing is changed.">&ldquo;It was <i>The Treasury of Scripture Knowledge</i> that made me the Bible preacher I am today.&rdquo; &mdash; John MacArthur
       (<a href="https://learn.ligonier.org/podcasts/open-book-with-stephen-nichols/john-macarthur-and-torreys-treasury-of-scripture-knowledge" target="_blank" rel="noopener noreferrer" title="Opens the Ligonier interview (March 28, 2019) where John MacArthur talks about this book, in a new tab.">Ligonier interview, 2019</a>)<br>
@@ -345,7 +352,7 @@ body.no-speech .needs-speech{display:none !important}
 <footer title="Where the words on this page come from.">
   <p>Thank you to <a href="https://bolls.life" target="_blank" rel="noopener noreferrer" title="Opens the bolls.life Bible website in a new tab.">bolls.life</a> and <a href="https://bible.helloao.org" target="_blank" rel="noopener noreferrer" title="Opens the Free Use Bible website (bible.helloao.org) in a new tab.">bible.helloao.org</a>, the free websites that make this page possible. Bible versions, Greek and Hebrew words and the dictionary come from bolls.life. Commentaries, the Greek Old Testament and the verses that go with each one come from bible.helloao.org.</p>
   <p>The commentaries are old and free for anyone to use (public domain), except the Tyndale study notes, which are modern and shared freely by Tyndale House (free to share with credit). Free, personal study only, not for sale. No warranty.</p>
-  <p id="versionLine">Version 1.1 web copy &middot; November 29, 2026</p>
+  <p id="versionLine">Version 1.2 web copy &middot; November 29, 2026</p>
 </footer>
 
 <div id="printSheet" aria-hidden="true"></div>
@@ -883,6 +890,7 @@ var COMMENTARIES = [
   ['adam-clarke', 'Adam Clarke', 'England, early 1800s · Greek and Hebrew notes'],
   ['john-gill', 'John Gill', 'England, 1700s · very detailed'],
   ['barnes', 'Albert Barnes', 'America, 1800s · New Testament'],
+  ['burkitt', 'William Burkitt', 'England, about 1700 · New Testament · short and practical'],
   ['john-calvin', 'John Calvin', 'Geneva, 1500s · the Reformation'],
   ['keil-delitzsch', 'Keil & Delitzsch', 'Germany, 1800s · Old Testament'],
   ['geneva', 'Geneva Bible notes', '1500s · the Bible the Pilgrims carried'],
@@ -897,7 +905,17 @@ var SECTIONAL = new Set(['matthew-henry', 'john-calvin', 'keil-delitzsch']);
 var SKIP_BOOKS = {tyndale: new Set(['Jude'])};
 // Some cover only one Testament (their book lists on bible.helloao.org, checked 2026-11-19):
 // asking for the other one only gets a "not found" answer.
-var ONLY_TESTAMENT = {'keil-delitzsch': 'old', 'barnes': 'new', 'pnt': 'new'};
+var ONLY_TESTAMENT = {'keil-delitzsch': 'old', 'barnes': 'new', 'pnt': 'new', 'burkitt': 'new'};
+// What Charles Spurgeon told his students about these commentaries, word for word, in
+// "Commenting and Commentaries" (1876, read off the CCEL text; footnote numbers left out).
+var SPURGEON_SAID = {
+  'matthew-henry': 'First among the mighty for general usefulness we are bound to mention the man whose name is a household word, Matthew Henry.',
+  'john-calvin': 'It would not be possible for me too earnestly to press upon you the importance of reading the expositions of that prince among men, John Calvin!',
+  'john-gill': 'A very distinguished place is due to Dr. Gill. Beyond all controversy, Gill was one of the most able Hebraists of his day',
+  'adam-clarke': 'I do not wonder that Adam Clarke still stands, notwithstanding his peculiarities, a prince among commentators.',
+  'jamieson-fausset-brown': 'Of this I have a very high opinion. It is the joint work of Dr. Jamieson, A. R. Fausset, and Dr. David Brown.',
+  'burkitt': 'I must not omit upon the New Testament the goodly volume of Burkitt. If you can get him cheap, buy him.'
+};
 var MAX_NOTE = 20000;
 var TOO_LONG = '\n\n[The rest of this note is very long and is not shown here.]';
 function clip(text){ return text.length <= MAX_NOTE ? text : text.slice(0, MAX_NOTE).replace(/\s+$/, '') + TOO_LONG; }
@@ -1650,7 +1668,7 @@ async function commentaryData(api, book, chapter, verse){
     var got = noteForVerse(ch.items, verse, SECTIONAL.has(cid), ch.intro || '');
     if (!got || !got[0].trim()) return null;
     return {id: cid, name: name, about: about, text: got[0], words: got[0].split(/\s+/).filter(Boolean).length,
-            covers: coversLabel(got[1], got[2], verse)};
+            covers: coversLabel(got[1], got[2], verse), spurgeon: has(SPURGEON_SAID, cid) ? SPURGEON_SAID[cid] : ''};
   }));
   return {notes: notes.filter(Boolean), macarthur: {search_url: macChapterUrl(book, chapter), go_url: macGoUrl(book, chapter, verse)}};
 }
@@ -1969,6 +1987,49 @@ function voicesReady(){
     } catch (e) { resolve(); }
   });
 }
+// The reading voice (JD 2026-11-29: "a more human like sounding voice, male voice"). Browsers
+// differ: Edge has Microsoft's natural online voices, Safari has Apple's enhanced voices. The
+// most natural man's voice found is used unless the person picks another in the menu.
+var NATURAL_MEN = [/Andrew.*Natural/i, /Brian.*Natural/i, /Christopher.*Natural/i, /Guy.*Natural/i,
+  /Eric.*Natural/i, /Roger.*Natural/i, /Steffan.*Natural/i, /Natural.*\b(Male|Man)\b/i,
+  /^(Evan|Nathan|Aaron|Tom|Alex|Reed|Daniel)\b.*\((Premium|Enhanced)\)/i, /^(Evan|Nathan|Aaron|Tom|Alex)$/i,
+  /Google UK English Male/i, /Daniel/i];
+function englishVoices(){
+  try { return (window.speechSynthesis.getVoices() || []).filter(function(v){ return /^en(-|_|$)/i.test(v.lang); }); }
+  catch (e) { return []; }
+}
+function bestManVoice(list){
+  for (var i = 0; i < NATURAL_MEN.length; i++) {
+    for (var j = 0; j < list.length; j++) if (NATURAL_MEN[i].test(list[j].name)) return list[j];
+  }
+  return null;
+}
+function readingVoice(){
+  var list = englishVoices(); if (!list.length) return null;
+  var want = readJSON('voice');
+  if (typeof want === 'string' && want) { for (var i = 0; i < list.length; i++) if (list[i].name === want) return list[i]; }
+  return bestManVoice(list);
+}
+function fillVoiceMenu(){
+  var sel = $('voicePick'); if (!sel) return;
+  var list = englishVoices().slice();
+  var best = bestManVoice(list);
+  // natural-sounding voices first, then the rest by name
+  list.sort(function(a, b){
+    var na = /Natural|Premium|Enhanced/i.test(a.name) ? 0 : 1, nb = /Natural|Premium|Enhanced/i.test(b.name) ? 0 : 1;
+    return na - nb || a.name.localeCompare(b.name);
+  });
+  while (sel.firstChild) sel.removeChild(sel.firstChild);
+  if (!list.length) { var none = el('option', null, 'Voice: your browser’s own'); none.value = ''; sel.appendChild(none); return; }
+  var cur = readingVoice();
+  list.forEach(function(v){
+    var o = el('option', null, 'Voice: ' + v.name.replace(/^Microsoft /, '').replace(/ Online \(Natural\)/, ' (natural)') + (best && v.name === best.name ? ' ★' : ''));
+    o.value = v.name;
+    o.title = (best && v.name === best.name ? 'The most natural man’s voice found in this web browser. ' : '') + 'A voice from your web browser or computer.';
+    if (cur && v.name === cur.name) o.selected = true;
+    sel.appendChild(o);
+  });
+}
 async function readAloud(text, btn, doneLabel, rate){
   if (btn && RD.btn === btn) { stopReading(); return; }      // second click = stop
   stopReading();
@@ -1985,7 +2046,8 @@ async function readAloud(text, btn, doneLabel, rate){
     if (i >= list.length) { stopReading(); return; }
     try {
       var u = new SpeechSynthesisUtterance(list[i++]);
-      u.lang = 'en-US'; u.rate = rate || 0.9;
+      var vv = readingVoice(); if (vv) { u.voice = vv; u.lang = vv.lang; } else { u.lang = 'en-US'; }
+      u.rate = rate || 0.9;
       u.onend = next; u.onerror = function(){ if (my === RD.id) stopReading(); };
       window.speechSynthesis.speak(u);
     } catch (e) { stopReading(); }
@@ -2293,6 +2355,16 @@ function drawNotes(){
     }
     a.appendChild(head);
     a.appendChild(el('div', 'small', n.about));
+    if (n.spurgeon) {
+      var sq = el('p', 'xquote');
+      sq.title = 'What Charles Spurgeon told his students about this commentary, word for word, in his 1876 book. The link opens that book. Nothing is changed.';
+      sq.appendChild(document.createTextNode('“' + n.spurgeon + '” — Charles Spurgeon ('));
+      var sl = el('a', null, 'Commenting and Commentaries, 1876');
+      sl.href = 'https://www.ccel.org/ccel/spurgeon/comment'; sl.target = '_blank'; sl.rel = 'noopener noreferrer';
+      sl.title = 'Opens Spurgeon’s book about commentaries on the free CCEL website, in a new tab.';
+      sq.appendChild(sl); sq.appendChild(document.createTextNode(')'));
+      a.appendChild(sq);
+    }
     if (n.problem) { a.appendChild(el('div', 'problem', n.problem)); grid.appendChild(a); return; }
     if (n.covers) a.appendChild(el('div', 'covers', n.covers));
     var box = el('div', 'cbox', n.text); box.tabIndex = 0;
@@ -3109,6 +3181,15 @@ $('prevBtn').addEventListener('click', async function(){
 });
 $('t1').addEventListener('change', function(){ S.t1 = this.value; setPref('t1', S.t1); loadVerse(); });
 $('t2').addEventListener('change', function(){ S.t2 = this.value; setPref('t2', S.t2); loadVerse(); });
+if (CAN_SPEAK) {
+  voicesReady().then(fillVoiceMenu);
+  try { window.speechSynthesis.addEventListener('voiceschanged', fillVoiceMenu); } catch (e) {}
+  $('voicePick').addEventListener('change', function(){
+    writeJSON('voice', this.value);
+    var v = readingVoice();
+    readAloud('This is ' + (v ? v.name.replace(/^Microsoft /, '').replace(/ Online \(Natural\).*$/, '').replace(/\s*\(.*$/, '') : 'your voice') + '. The Lord is my shepherd; I shall not want.', null, '', 0.9);
+  });
+}
 $('readBtn').addEventListener('click', function(){
   if (RD.btn === $('readBtn')) { stopReading(); return; }
   if (!S.text1) { setNoteStatus('Please wait until the verse has loaded, then try again.'); return; }
