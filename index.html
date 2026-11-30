@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GddniQKtbqcTP0MM3lo1x5I0WMzEOHddwHLNJp3E1ls='; style-src 'unsafe-inline'; connect-src https://bolls.life https://bible.helloao.org; img-src data: 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-lTZgFfg8b/EMmMCqsTLeGV+QduhrzfVvhuTK5GOqHAA='; style-src 'unsafe-inline'; connect-src https://bolls.life https://bible.helloao.org; img-src data: 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <title>Jesus Bible Study</title>
@@ -71,6 +71,13 @@ button.hntw:hover{background:#15233d}
 .xphrase{width:150px;color:var(--gold);font-size:14px}
 .xchips{display:flex;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
 .xchips button{min-height:34px;padding:0 10px;font-size:14px;border-radius:6px}
+.xchips button.xmore{border-style:dashed;color:var(--gold)}
+.xnote{flex-basis:100%;margin-left:160px;font-size:14px;font-style:italic;opacity:.85;line-height:1.45}
+.xquote{margin:8px 0 0;font-size:14px;font-style:italic;color:var(--gold);line-height:1.5}
+.xquote a{color:inherit}
+.xoutline{margin-top:10px;font-size:14px}
+.xoutline summary{cursor:pointer;color:var(--gold)}
+.xoutline-row{margin:4px 0 0 18px;line-height:1.45}
 textarea{width:100%;padding:12px;background:var(--field);border:1px solid var(--line2);border-radius:10px;resize:vertical;min-height:110px}
 .btnrow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 #micBtn.listening{background:#7a1f1f;border-color:var(--red);color:#fff}
@@ -162,7 +169,7 @@ body.no-speech .needs-speech{display:none !important}
   .vers select{max-width:calc(100vw - 110px);width:calc(100vw - 110px)}
   header > *{min-width:0;max-width:100%}
   body.cm-only .grid{grid-template-columns:minmax(0,1fr)}
-  .card{padding:16px} .xphrase{width:100%}
+  .card{padding:16px} .xphrase{width:100%} .xnote{margin-left:0}
 }
 @page{margin:0.7in 0.75in 0.8in;
   @bottom-right{content:"Page " counter(page) " of " counter(pages);font-size:9pt}
@@ -283,7 +290,10 @@ body.no-speech .needs-speech{display:none !important}
 
   <div class="card" title="Other verses that talk about the same thing. Click one to read it in a pop-up without losing your place.">
     <h2>Verses that go with this one</h2>
-    <p class="hint" style="margin:4px 0 0">From the Treasury of Scripture Knowledge. Click one to read it in a pop-up.</p>
+    <p class="hint" style="margin:4px 0 0">From the Treasury of Scripture Knowledge: every verse it lists, its own short notes, and its outline of the chapter. Click a verse to read it in a pop-up.</p>
+    <p class="xquote" title="What John MacArthur has said about this book, word for word. The link opens the 2019 interview where he said the first line. Nothing is changed.">&ldquo;It was <i>The Treasury of Scripture Knowledge</i> that made me the Bible preacher I am today.&rdquo; &mdash; John MacArthur
+      (<a href="https://learn.ligonier.org/podcasts/open-book-with-stephen-nichols/john-macarthur-and-torreys-treasury-of-scripture-knowledge" target="_blank" rel="noopener noreferrer" title="Opens the Ligonier interview (March 28, 2019) where John MacArthur talks about this book, in a new tab.">Ligonier interview, 2019</a>)<br>
+      &ldquo;The one book, apart from the Bible itself, that I value most in my studies.&rdquo; &mdash; John MacArthur, of <i>The New Treasury of Scripture Knowledge</i> (the expanded edition)</p>
     <div id="xrefs"><div class="loading" style="margin-top:10px">Loading&hellip;</div></div>
   </div>
 
@@ -335,7 +345,7 @@ body.no-speech .needs-speech{display:none !important}
 <footer title="Where the words on this page come from.">
   <p>Thank you to <a href="https://bolls.life" target="_blank" rel="noopener noreferrer" title="Opens the bolls.life Bible website in a new tab.">bolls.life</a> and <a href="https://bible.helloao.org" target="_blank" rel="noopener noreferrer" title="Opens the Free Use Bible website (bible.helloao.org) in a new tab.">bible.helloao.org</a>, the free websites that make this page possible. Bible versions, Greek and Hebrew words and the dictionary come from bolls.life. Commentaries, the Greek Old Testament and the verses that go with each one come from bible.helloao.org.</p>
   <p>The commentaries are old and free for anyone to use (public domain), except the Tyndale study notes, which are modern and shared freely by Tyndale House (free to share with credit). Free, personal study only, not for sale. No warranty.</p>
-  <p id="versionLine">Version 1.0 web copy &middot; November 19, 2026</p>
+  <p id="versionLine">Version 1.1 web copy &middot; November 29, 2026</p>
 </footer>
 
 <div id="printSheet" aria-hidden="true"></div>
@@ -1009,13 +1019,47 @@ var TSK_BOOKS = {Ge:'Genesis', Ex:'Exodus', Le:'Leviticus', Nu:'Numbers', De:'De
   '1Jo':'1 John', '2Jo':'2 John', '3Jo':'3 John', Jude:'Jude', Re:'Revelation'};
 var REF_LINE_RE = /^(?:[123]?[A-Z][a-z]{0,3}\s)?\d+(?::\d+)?(?:[-,]\d+(?::\d+)?)*(?:;\s*.*)?$/;
 var TOKEN_RE = /^([123]?[A-Z][a-z]{0,3})?\s*(.+)$/;
+// The chapter outline at the top of a chapter's first entry: "1 God creates heaven and earth;"
+var OUTLINE_RE = /^(\d{1,3})\s+([A-Za-z"'(].*)$/;
+// "See" / "See on" stand alone before a reference line; the references still count.
+var SEE_RE = /^see(?:\s+on)?\.?$/i;
+// Safety ceiling only. The old limit of 14 per phrase cut off real verses (JD 2026-11-29).
+var MAX_REFS_PER_PHRASE = 300;
+// A note's first word(s) that mean "this is a note", never the next phrase. "So" = "so in ver. 7".
+var NOTE_START_RE = /^(?:or|Or|Heb|Gr|Chal|Syr|Lat|That|This|The|See|So|i\.e)\b/;
+var NOTE_MARKERS = new Set(['Heb', 'Gr', 'Chal', 'Syr', 'Lat', 'or', 'Or']);
+// The source sometimes glues the NEXT phrase onto the end of a note line:
+// "green pastures. Heb. pastures of tender grass. leadeth." -> the references below belong to
+// "leadeth". Only a short (1-3 word) last piece right above a reference line is split off.
+function splitTrailingPhrase(note, nextIsRef){
+  var body = String(note || '').trim();
+  if (!nextIsRef || body.slice(-1) !== '.') return [note, null];
+  body = body.slice(0, -1).replace(/\s+$/, '');
+  var k = body.lastIndexOf('. ');
+  var head = k < 0 ? '' : body.slice(0, k).trim();
+  var tail = (k < 0 ? body : body.slice(k + 2)).trim();
+  if (!tail || tail.split(/\s+/).length > 3 || NOTE_START_RE.test(tail) || NOTE_MARKERS.has(head)) return [note, null];
+  return [head ? head + '.' : '', tail];
+}
+// Treasury entry -> [{phrase, note, refs: [{label, book, chapter, start, end}]}]. A phrase line may
+// carry the Treasury's own short note after its period ("man.In Hebrew, Adam; ..."), kept word for word.
 function parseTsk(text, book, chapter){
   var groups = [], current = null;
-  String(text || '').split(/\r\n|\r|\n/).forEach(function(line){
-    var s = line.trim();
-    if (!s) return;
+  var lines = String(text || '').split(/\r\n|\r|\n/).map(function(l){ return l.trim(); }).filter(Boolean);
+  lines.forEach(function(s, idx){
+    if (!REF_LINE_RE.test(s)) {
+      if (OUTLINE_RE.test(s) || SEE_RE.test(s)) return;
+      var k = s.indexOf('.');
+      var phrase = k < 0 ? s : s.slice(0, k), note = k < 0 ? '' : s.slice(k + 1);
+      var nxt = idx + 1 < lines.length ? lines[idx + 1] : '';
+      var sp = splitTrailingPhrase(note, !!nxt && REF_LINE_RE.test(nxt));
+      current = {phrase: phrase.trim(), note: String(sp[0] || '').trim(), refs: []};
+      groups.push(current);
+      if (sp[1]) { current = {phrase: sp[1], note: '', refs: []}; groups.push(current); }
+      return;
+    }
     if (REF_LINE_RE.test(s)) {
-      if (current === null) { current = {phrase: '', refs: []}; groups.push(current); }
+      if (current === null) { current = {phrase: '', note: '', refs: []}; groups.push(current); }
       var curBook = book, curCh = chapter;
       s.split(';').forEach(function(tok){
         tok = tok.trim();
@@ -1030,18 +1074,30 @@ function parseTsk(text, book, chapter){
           if (!mm) return;
           if (mm[1]) curCh = parseInt(mm[1], 10);
           var start = parseInt(mm[2], 10), end = mm[3] ? parseInt(mm[3], 10) : start;
-          if (current.refs.length < 14) {
+          if (current.refs.length < MAX_REFS_PER_PHRASE) {
             current.refs.push({label: curBook + ' ' + curCh + ':' + start + (end > start ? '-' + end : ''),
                                book: curBook, chapter: curCh, start: start, end: end});
           }
         });
       });
-    } else if (s.slice(-1) === '.' && !/^\d+\s/.test(s) && s.length < 80) {
-      current = {phrase: s.replace(/\.+$/, ''), refs: []};
-      groups.push(current);
     }
   });
-  return groups.filter(function(g){ return g.refs.length; });
+  return groups.filter(function(g){ return g.refs.length || g.note; });
+}
+// The Treasury's chapter outline -> [{verse, text}], each verse number once, in order.
+function parseTskOutline(items){
+  var seen = {};
+  (items || []).forEach(function(item){
+    if (!item || typeof item !== 'object') return;
+    entryText(item).split(/\r\n|\r|\n/).forEach(function(line){
+      var s = line.trim();
+      if (REF_LINE_RE.test(s)) return;
+      var m = OUTLINE_RE.exec(s);
+      if (m) { var v = parseInt(m[1], 10); if (!has(seen, v)) seen[v] = m[2].trim().replace(/[;.]+$/, '').trim(); }
+    });
+  });
+  return Object.keys(seen).map(Number).sort(function(a, b){ return a - b; })
+    .map(function(v){ return {verse: v, text: seen[v]}; });
 }
 
 // ---------- Bible versions list ----------
@@ -1603,7 +1659,7 @@ async function crossrefsData(api, book, chapter, verse){
   if (ch === null) throw userError('The list of verses that go with this one could not be loaded right now. Press Go to try again in a minute.');
   var text = '';
   ch.items.forEach(function(i){ if (i && typeof i === 'object' && i.number === verse) text = entryText(i); });
-  return {groups: parseTsk(text, book, chapter)};
+  return {groups: parseTsk(text, book, chapter), outline: parseTskOutline(ch.items)};
 }
 async function passageData(api, ref, t){
   var book = typeof ref.book === 'string' && has(BOOK_NUM, ref.book) ? ref.book : null;
@@ -1646,7 +1702,7 @@ return {BOLLS: BOLLS, HELLOAO: HELLOAO, userError: userError, BOOKS: BOOKS, BOOK
   SKIP_BOOKS: SKIP_BOOKS, ONLY_TESTAMENT: ONLY_TESTAMENT, MAX_NOTE: MAX_NOTE, TOO_LONG: TOO_LONG, noteForVerse: noteForVerse, coversLabel: coversLabel,
   processCommentary: processCommentary, processHelloaoBible: processHelloaoBible, processBollsChapter: processBollsChapter,
   processLxx: processLxx, processLexicon: processLexicon, processLexiconForm: processLexiconForm,
-  TSK_BOOKS: TSK_BOOKS, parseTsk: parseTsk, filterVersions: filterVersions, FALLBACK_VERSIONS: FALLBACK_VERSIONS,
+  TSK_BOOKS: TSK_BOOKS, parseTsk: parseTsk, parseTskOutline: parseTskOutline, filterVersions: filterVersions, FALLBACK_VERSIONS: FALLBACK_VERSIONS,
   PUBLIC_DOMAIN: PUBLIC_DOMAIN, CODE_RE: CODE_RE, PLAN_TYPES: PLAN_TYPES, buildPlan: buildPlan,
   dayStamp: dayStamp, nowStamp: nowStamp, emptyPlans: emptyPlans, planView: planView, currentPlan: currentPlan,
   stoppedPlans: stoppedPlans, planStart: planStart, planDone: planDone, planUndo: planUndo, planStop: planStop,
@@ -2123,18 +2179,56 @@ async function loadXrefs(){
     var j = await L.crossrefsData(API, S.book, S.chapter, S.verse);
     if (g !== S.gen) return;
     clear(box);
+    // The Treasury's short outline of the whole chapter (JD 2026-11-29), folded shut.
+    var outline = j.outline || [];
+    if (outline.length) {
+      var det = el('details', 'xoutline');
+      det.title = 'The Treasury of Scripture Knowledge\'s short outline of this whole chapter. Click to open or close it. Nothing is changed.';
+      var sum = el('summary', null, 'Chapter outline (' + outline.length + (outline.length === 1 ? ' part)' : ' parts)'));
+      sum.title = det.title; det.appendChild(sum);
+      outline.forEach(function(o){
+        var p = el('div', 'xoutline-row');
+        p.title = 'Part of the chapter outline. It starts at verse ' + o.verse + '.';
+        p.appendChild(el('b', null, 'v. ' + o.verse + '  '));
+        p.appendChild(document.createTextNode(o.text));
+        det.appendChild(p);
+      });
+      box.appendChild(det);
+    }
     if (!j.groups.length) { box.appendChild(el('p', 'hint', 'No verses are listed for this one.')); return; }
+    var SHOW_FIRST = 14;
     j.groups.forEach(function(grp){
       var row = el('div', 'xrow');
-      row.appendChild(el('span', 'xphrase', grp.phrase ? '“' + grp.phrase + '”' : 'This verse'));
+      var ph = el('span', 'xphrase', grp.phrase ? '“' + grp.phrase + '”' : 'This verse');
+      ph.title = grp.phrase ? 'The words in this verse that the verses beside it go with.' : 'Verses that go with this whole verse.';
+      row.appendChild(ph);
       var chips = el('span', 'xchips');
-      grp.refs.forEach(function(r){
+      grp.refs.forEach(function(r, i){
         var b = el('button', null, r.label); b.type = 'button';
         b.title = 'Opens ' + r.label + ' in a pop-up, in your Bible 1 version.';
         b.addEventListener('click', function(){ openPassage(r); });
+        if (i >= SHOW_FIRST) b.style.display = 'none';
         chips.appendChild(b);
       });
-      row.appendChild(chips); box.appendChild(row);
+      if (grp.refs.length > SHOW_FIRST) {
+        var more = el('button', 'xmore', 'Show all ' + grp.refs.length);
+        more.type = 'button';
+        more.title = 'Shows the other ' + (grp.refs.length - SHOW_FIRST) + ' verses the Treasury lists for these words. Click again to show fewer.';
+        more.addEventListener('click', function(){
+          var open = more.dataset.open === '1';
+          Array.prototype.forEach.call(chips.children, function(c, i){ if (c !== more && i >= SHOW_FIRST) c.style.display = open ? 'none' : ''; });
+          more.dataset.open = open ? '0' : '1';
+          more.textContent = open ? 'Show all ' + grp.refs.length : 'Show fewer';
+        });
+        chips.appendChild(more);
+      }
+      row.appendChild(chips);
+      if (grp.note) {
+        var n = el('div', 'xnote', 'Treasury note: ' + grp.note);
+        n.title = 'A short note from the Treasury of Scripture Knowledge itself, word for word. "Heb." means the Hebrew says; "Gr." means the Greek says.';
+        row.appendChild(n);
+      }
+      box.appendChild(row);
     });
   } catch (e) { if (g !== S.gen) return; clear(box); box.appendChild(el('div', 'problem', msgOf(e))); }
 }
