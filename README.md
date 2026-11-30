@@ -4,7 +4,8 @@ A free Bible study page. Open it here: https://jedougherty.github.io/jesus-bible
 
 On an iPhone or iPad: open the link in Safari, tap the Share button, then tap **Add to Home Screen**.
 
-- Each Bible version belongs to its publisher. Free, personal study only. The NIV is not offered: its publisher does not allow free use.
+- Each Bible version belongs to its publisher. Free, personal study only. The NIV, ESV and NABRE are not offered: their publishers do not allow this kind of free use. The copyright notice each publisher asks for shows under the verse.
 - The Bible words come from https://bolls.life and the commentaries from https://bible.helloao.org.
-- Your notes and bookmarks stay on your own device. Nothing is sent anywhere else.
-- The page is one file (index.html). It loads no other programs, and its safety rules only let it talk to those two Bible websites.
+- Your notes and bookmarks are kept on your own device and are not sent anywhere, with one exception: "Read me this study" also reads your note out loud, and some web browsers use online voices that send the words being read to the browser's maker.
+- The John MacArthur sermon search opens DuckDuckGo or Google in a new tab with the words you searched for. Speaking a note into the microphone sends your voice to your browser's maker to turn it into words.
+- The page is one file (index.html). It loads no other programs. On its own it only looks things up from those two Bible websites.
