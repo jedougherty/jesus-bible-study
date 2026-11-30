@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MvwD91vGaLMPeyDUfgIhiqAkpPovyxJotDfo4fyHYrk='; style-src 'unsafe-inline'; connect-src https://bolls.life https://bible.helloao.org; img-src data: 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-x6rrm6WiGEszF343czCUGL8l57NdukiQCyJOB/by3s0='; style-src 'unsafe-inline'; connect-src https://bolls.life https://bible.helloao.org; img-src data: 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="data:,">
 <title>Jesus Bible Study</title>
@@ -130,6 +130,39 @@ dialog select{min-height:44px;padding:0 10px;border-radius:8px;font-size:16px;ma
 #bookList .blchaps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #bookList .blchaps button{min-width:46px;min-height:42px;padding:0 8px}
 #bookList .blback{margin-bottom:8px}
+/* Two ways in (JD 2026-11-30): Quiet Time = calm, for one person's daily reading;
+   Pastor's Desk = every tool plus a sermon or lesson outline. "lean" = Quiet Time with the deeper tools tucked away. */
+.modebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.modename{font-size:14px;font-weight:600;color:var(--gold);border:1px solid var(--gold);border-radius:20px;padding:3px 12px}
+.modename:empty{display:none}
+#modeBtn{min-height:38px;font-size:14px}
+body.cm-only .modebar{display:none}
+.modepick{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
+.modepick button{flex:1 1 260px;min-height:76px;text-align:left;padding:10px 16px;line-height:1.35;background:#1b2b4b;border:2px solid var(--gold)}
+.modepick button b{display:block;font-size:18px;color:var(--gold)}
+.modepick button span{display:block;font-size:14px;color:var(--text)}
+#quietStart,#deskCard,#addSermonBtn,#sermonBtn,#quietMoreBtn{display:none}
+body.mode-quiet #quietStart.need{display:block}
+body.mode-quiet #quietMoreBtn, body.mode-desk #addSermonBtn, body.mode-desk #sermonBtn{display:inline-block}
+body.mode-desk #deskCard{display:block}
+#quietStart{border-color:var(--gold)}
+body.lean .two{grid-template-columns:minmax(0,1fr)}
+body.lean .two > div + div{display:none}
+body.lean #verseCard .vtext{font-size:25px}
+body.lean label[for="t2"], body.lean #t2, body.lean #macBtn, body.lean #screen2Btn, body.lean #cmChips, body.lean .cm.mac,
+body.lean .tskcard, body.lean #wordsCard{display:none}
+body.lean #hntCard, body.lean #lxxCard{display:none !important}
+#deskCard{border:2px solid var(--gold)}
+#deskCard .smf{display:block;font-size:14px;font-weight:600;color:var(--gold);margin:12px 0 4px}
+#deskCard input{width:100%;min-height:42px;padding:0 10px;background:var(--field);border:1px solid var(--line2);border-radius:8px}
+#deskCard textarea{min-height:64px}
+#smVerses{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.smchip{display:inline-flex;align-items:stretch;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+.smchip button{border:0;border-radius:0;min-height:36px;padding:0 10px;font-size:14px}
+.smchip .smx{color:var(--gold);padding:0 10px;border-left:1px solid var(--line2)}
+@media (max-width:820px){ .smchip button{min-height:44px} #deskCard input{font-size:16px} }
+/* phones: the message box uses the whole width instead of a thin column */
+@media (max-width:700px){ body #toast{left:12px;right:12px;transform:none;max-width:none} }
 /* the top bar stays put only on big screens; on tablets and short screens it scrolls away */
 @media (max-width:1180px), (max-height:820px){ header{position:static} }
 /* touch screens: no 2nd-screen button (it opens a separate window) */
@@ -225,6 +258,10 @@ body.no-speech .needs-speech{display:none !important}
 <noscript><div class="banner" style="display:block">This page cannot work because this web browser has turned off the part that runs pages like it (JavaScript). Open it in Chrome or Edge, or ask the person who sent it for the web link.</div></noscript>
 <header>
   <div class="crumb" title="You are on the Jesus Bible Study page."><span>Jesus Bible Study</span></div>
+  <div class="modebar" id="modeBar">
+    <span class="modename" id="modeName" title="The screen you are using now: Quiet Time for your own daily reading, or Pastor's Desk for writing sermons and lessons."></span>
+    <button type="button" id="modeBtn" class="pill" title="Changes which screen you see. Nothing you wrote is changed.">&#8644; Switch</button>
+  </div>
   <button type="button" id="toolsToggle" aria-expanded="false" aria-controls="studyTools" title="Shows or hides the rest of the buttons: read aloud, search, My verses, reading plan, memorize, print, and saving your notes to a file.">&#9776; More tools</button>
   <div class="nav">
     <button type="button" id="prevBtn" title="Goes back one verse.">&lsaquo; Back a verse</button>
@@ -255,14 +292,15 @@ body.no-speech .needs-speech{display:none !important}
   </div>
   <div class="tools" id="studyTools" role="toolbar" aria-label="Study tools">
     <span class="hint" title="These buttons help you study the verse you are on.">Study tools:</span>
+    <button type="button" id="sermonBtn" class="pill" title="Jumps down to your sermon or lesson outline on this page.">&#128221; My sermon outline</button>
     <button type="button" id="readStudyBtn" class="pill needs-speech" title="Reads this whole study out loud: the verse, the original words, how each teacher begins his note, and your note. If your web browser uses an online voice, the words it reads (your note too) go to the browser's maker to be turned into speech. Click again to stop.">&#9654; Read me this study</button>
-    <button type="button" id="printBtn" class="pill" title="Prints a study sheet for this verse: both Bible versions, the original words, how each teacher begins, and your note. Your printer window opens.">&#128424; Print this study</button>
+    <button type="button" id="printBtn" class="pill" title="Prints a study sheet for this verse: the Bible version or versions you see, the original words, how each teacher begins, and your note. Your printer window opens.">&#128424; Print this study</button>
     <button type="button" id="chapterBtn" class="pill" title="Shows the whole chapter with verse numbers. Click any verse to study it.">&#128214; Whole chapter</button>
     <button type="button" id="planBtn" class="pill" title="Start or follow a daily reading plan, like a chapter a day or the whole Bible in a year.">&#128197; Reading plan</button>
     <button type="button" id="memBtn" class="pill" title="Memorize verses: add verses to your list and practice them with words hidden.">&#129504; Memorize</button>
     <button type="button" id="votdBtn" class="pill" title="Opens today's Verse of the Day here, to study it.">&#9728; Verse of the Day</button>
-    <button type="button" id="exportBtn" class="pill" title="Saves your notes, bookmarks, reading plans and memory verses into one file on your computer, so you can keep a safe copy or move them to another computer. Nothing is changed or removed here.">&#128190; Save my notes to a file</button>
-    <button type="button" id="importBtn" class="pill" title="Brings back notes from a file you saved before with Save my notes to a file. It asks first, then adds them to what is here. Nothing here is removed: when a verse has two different notes, the newer one is kept and the other goes to Older wordings.">&#128194; Load notes from a file</button>
+    <button type="button" id="exportBtn" class="pill" title="Saves your notes, bookmarks, reading plans, memory verses and sermon outlines into one file on your computer, so you can keep a safe copy or move them to another computer. Nothing is changed or removed here.">&#128190; Save my notes to a file</button>
+    <button type="button" id="importBtn" class="pill" title="Brings back notes and sermon outlines from a file you saved before with Save my notes to a file. It asks first, then adds them to what is here. Nothing here is removed: when a verse has two different notes, the newer one is kept and the other goes to Older wordings.">&#128194; Load notes from a file</button>
     <input type="file" id="importFile" accept=".json,application/json" class="sr" tabindex="-1" title="Pick the notes file you saved before.">
   </div>
 </header>
@@ -270,7 +308,12 @@ body.no-speech .needs-speech{display:none !important}
 <div class="banner" id="fileBanner" role="alert" title="Why the Bible words cannot load right now."></div>
 <div class="banner" id="storeBanner" role="status" title="Why your notes may not be kept.">This web browser is set not to keep anything from this page, so your notes, bookmarks and plans will be gone when you close it. Use <b>Save my notes to a file</b> before you close the page.</div>
 
-<div class="banner" id="welcome" role="note" title="A short welcome. Press Got it and it will not show again."><b>Welcome to Jesus Bible Study.</b> Type a verse in the gold box at the top and press Go, or click the gold box to pick a book and chapter. Tap or click any Greek or Hebrew word to see what it means. Read what famous Bible teachers wrote on the right (on a phone, further down), and write your own thoughts under My notes.<div class="btnrow"><button type="button" id="welcomeOk" class="gold" title="Hides this welcome. It will not show again on this computer.">Got it</button></div></div>
+<div class="banner" id="welcome" role="note" title="A short welcome. Pick how you will use this page. You can switch any time with the button at the top."><b>Welcome to Jesus Bible Study.</b> How will you use it? Pick one. You can switch any time with the button at the top, and nothing you write is lost when you switch.
+<div class="modepick">
+<button type="button" id="pickQuiet" title="Opens the calm, simple screen for your own daily Bible reading: one Bible in big print, one easy commentary, and your notes and prayers. The deeper study tools stay one click away."><b>&#128330; Quiet Time</b><span>For my own daily Bible reading and prayer</span></button>
+<button type="button" id="pickDesk" title="Opens the full study screen for writing sermons and lessons: two Bibles side by side, the Greek and Hebrew words, the verses that go with each one, every commentary, and a sermon outline with a verse list you can print."><b>&#128221; Pastor's Desk</b><span>For writing sermons, lessons and Bible studies</span></button>
+</div>
+<p class="small" style="margin:8px 0 0">Either way: type a verse in the gold box at the top and press Go, or click the gold box to pick a book and chapter.</p></div>
 
 <main>
 <section class="col-left" aria-label="The verse" title="The verse, the verses that go with it, the words it was first written in, and your notes.">
@@ -284,11 +327,24 @@ body.no-speech .needs-speech{display:none !important}
     </div>
     <p class="small" id="planInfo" style="margin:6px 0 0"></p>
   </div>
-  <div class="card" title="The verse in the two Bible versions you picked at the top, side by side.">
+  <div class="card" id="quietStart" title="Ways to start your quiet time.">
+    <h2>&#128330; Start your quiet time</h2>
+    <p class="hint" style="margin:4px 0 10px">Pick a daily reading plan and this page shows you what to read each day. Or read today's Verse of the Day.</p>
+    <div class="btnrow" style="margin:0">
+      <button type="button" id="qsPlan" class="gold" title="Opens the reading plans. Pick one, like a chapter a day, and each day this page shows you what to read.">Pick a reading plan</button>
+      <button type="button" id="qsVotd" title="Opens today's Verse of the Day here, to read and think about.">Today's Verse of the Day</button>
+      <button type="button" id="qsHide" title="Hides this box. It will not show again on this computer. The Reading plan and Verse of the Day buttons are still with the study tools at the top.">Hide this box</button>
+    </div>
+  </div>
+  <div class="card" id="verseCard" title="The verse in the two Bible versions you picked at the top, side by side.">
     <div class="kicker" id="verseKicker">Loading&hellip;</div>
     <div class="two">
       <div><div class="vcode" id="c1"></div><div class="vname" id="n1"></div><p class="vtext" id="v1">If this still says Loading after a minute, close it and open it again in Chrome or Edge, or ask the person who sent it for the web link.</p></div>
       <div><div class="vcode b" id="c2"></div><div class="vname" id="n2"></div><p class="vtext" id="v2"></p></div>
+    </div>
+    <div class="btnrow" id="verseBtns">
+      <button type="button" id="quietMoreBtn" aria-expanded="false" title="Shows the deeper study tools on this page.">+ More study tools</button>
+      <button type="button" id="addSermonBtn" title="Adds this verse to the verse list of your sermon or lesson outline, further down the page.">+ Add this verse to my sermon</button>
     </div>
     <p class="small" style="margin:14px 0 0">Each Bible version belongs to its publisher. Free, personal study only. This page offers only the versions whose publishers allow this free use (their notice shows below) and the old, free ones.</p>
     <div class="small" id="vNotice" style="margin:6px 0 0" title="The copyright notice each Bible publisher asks for when its words are shown."></div>
@@ -303,7 +359,7 @@ body.no-speech .needs-speech{display:none !important}
     <div id="xrefs"><div class="loading" style="margin-top:10px">Loading&hellip;</div></div>
   </div>
 
-  <div class="card" title="The words this verse was first written in. Click a word for its full dictionary meaning. Click the yellow words to hear how to say them.">
+  <div class="card" id="wordsCard" title="The words this verse was first written in. Click a word for its full dictionary meaning. Click the yellow words to hear how to say them.">
     <div class="chead">
       <h2 id="wordsTitle">The original words</h2>
       <span class="hint">Tap or click a word for its meaning. Tap or click the yellow words to hear them.</span>
@@ -347,6 +403,42 @@ body.no-speech .needs-speech{display:none !important}
     <p class="status" id="noteStatus" role="status"></p>
     <p class="small" style="margin:6px 0 0">Your notes stay only in this web browser on this computer. Save your notes to a file now and then: clearing your browser's history can erase them.</p>
   </div>
+  <div class="card" id="deskCard" title="Your sermon or lesson outline. It is kept in this web browser on this computer and saved as you type.">
+    <div class="chead">
+      <h2>&#128221; My sermon or lesson outline</h2>
+      <button type="button" id="smNew" title="Starts a new, empty outline. The one you have now is kept: open it again any time from My outlines, at the bottom of this box.">+ New outline</button>
+    </div>
+    <p class="small" id="smSaved" style="margin:4px 0 0"></p>
+    <label class="smf" for="smTitle">Title</label>
+    <input id="smTitle" autocomplete="off" maxlength="200" placeholder="Like: The Love That Gives" title="Type the title of your sermon or lesson.">
+    <label class="smf" for="smPassage">Bible passage</label>
+    <input id="smPassage" autocomplete="off" maxlength="200" placeholder="Like: John 3:1-21" title="Type the Bible passage you are preaching or teaching from.">
+    <label class="smf" for="smIdea">Main idea, in one sentence</label>
+    <textarea id="smIdea" rows="2" maxlength="2000" title="Type the one big idea you want people to remember."></textarea>
+    <label class="smf" for="smP1">Point 1</label>
+    <textarea id="smP1" rows="3" maxlength="20000" title="Type your first point and what you will say about it."></textarea>
+    <label class="smf" for="smP2">Point 2</label>
+    <textarea id="smP2" rows="3" maxlength="20000" title="Type your second point and what you will say about it."></textarea>
+    <label class="smf" for="smP3">Point 3</label>
+    <textarea id="smP3" rows="3" maxlength="20000" title="Type your third point and what you will say about it."></textarea>
+    <label class="smf" for="smStories">Stories and examples</label>
+    <textarea id="smStories" rows="3" maxlength="20000" title="Type the stories, examples and pictures that will help people understand."></textarea>
+    <label class="smf" for="smApply">How to live it out</label>
+    <textarea id="smApply" rows="3" maxlength="20000" title="Type what you want people to do this week because of this message."></textarea>
+    <h3 class="smf" style="font-size:16px">Verse list <span id="smCount" class="small"></span></h3>
+    <p class="hint" style="margin:0">Press <b>+ Add this verse to my sermon</b> under the verse at the top of the page, or in a verse pop-up. Click a verse here to study it again.</p>
+    <div id="smVerses" title="The verses you added to this outline. Click one to study it. The &times; takes it off the list."></div>
+    <div class="srow" style="margin-top:14px">
+      <label for="smVer" class="hint">Print the verses in</label>
+      <select id="smVer" title="Picks the Bible version the verses are printed in. Only free versions are offered, so the sheet can be copied and handed out with no limit."></select>
+      <button type="button" id="smPrint" class="gold" title="Prints this outline with the words of every verse on your verse list. Your printer window opens. Nothing is changed.">&#128424; Print outline and verses</button>
+    </div>
+    <p class="small" style="margin:4px 0 0">The verses print in a free, public-domain version, so the sheet can be copied and handed out. The publishers of newer versions limit how much of their wording may be copied.</p>
+    <div class="srow" style="margin-top:12px">
+      <label for="smPick" class="hint">My outlines</label>
+      <select id="smPick" title="Opens another outline you wrote. Nothing is changed or removed."></select>
+    </div>
+  </div>
 </section>
 
 <section class="col-right" aria-label="Commentaries" title="What well-known Bible teachers wrote about this verse.">
@@ -360,7 +452,7 @@ body.no-speech .needs-speech{display:none !important}
       <h2>What the commentaries say</h2>
       <p class="hint" style="margin:2px 0 0" id="cmCount">Loading&hellip;</p>
     </div>
-    <div class="chips" role="group" aria-label="Which notes to show">
+    <div class="chips" id="cmChips" role="group" aria-label="Which notes to show">
       <button type="button" class="pill on" data-filter="all" title="Shows every commentary that has a note on this verse.">All</button>
       <button type="button" class="pill" data-filter="short" title="Shows only the short notes (under 300 words).">Short notes</button>
       <button type="button" class="pill" data-filter="long" title="Shows only the long notes (300 words or more).">Long notes</button>
@@ -382,7 +474,7 @@ body.no-speech .needs-speech{display:none !important}
 <footer title="Where the words on this page come from.">
   <p>Thank you to <a href="https://bolls.life" target="_blank" rel="noopener noreferrer" title="Opens the bolls.life Bible website in a new tab.">bolls.life</a> and <a href="https://bible.helloao.org" target="_blank" rel="noopener noreferrer" title="Opens the Free Use Bible website (bible.helloao.org) in a new tab.">bible.helloao.org</a>, the free websites that make this page possible. Bible versions, Greek and Hebrew words and the dictionary come from bolls.life. Commentaries, the Greek Old Testament and the verses that go with each one come from bible.helloao.org. Spurgeon's Treasury of David (public domain) is kept inside this page; its words come from the <a href="https://www.romans45.org/spurgeon/treasury/treasury.htm" target="_blank" rel="noopener noreferrer" title="Opens the Spurgeon Archive's Treasury of David pages in a new tab.">Spurgeon Archive</a>.</p>
   <p>The commentaries are old and free for anyone to use (public domain), except the Tyndale study notes: Tyndale Open Study Notes &copy; Tyndale House Publishers, shared under the <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer" title="Opens the Creative Commons page that explains the free license the Tyndale notes are shared under, in a new tab.">Creative Commons Attribution-ShareAlike 4.0 license</a>. Free, personal study only, not for sale. This page is not connected to any Bible publisher or ministry. No warranty.</p>
-  <p id="versionLine">Version 1.4 web copy &middot; November 30, 2026</p>
+  <p id="versionLine">Version 1.5 web copy &middot; November 30, 2026</p>
 </footer>
 
 <div id="printSheet" aria-hidden="true"></div>
@@ -530,6 +622,7 @@ body.no-speech .needs-speech{display:none !important}
   <div class="btnrow" style="justify-content:flex-end">
     <button type="button" id="dlgFind" style="display:none" title="Searches the whole Bible for this word and shows every verse that has it.">Find this word everywhere</button>
     <button type="button" id="dlgStudy" class="gold" style="display:none" title="Makes this verse the main verse of the whole page: both Bible versions, the Greek or Hebrew words, the commentaries and your notes all switch to it. The gold button at the top takes you back to the verse you were on.">Study this verse</button>
+    <button type="button" id="dlgAdd" style="display:none" title="Adds this verse to the verse list of your sermon or lesson outline.">+ Add to my sermon</button>
     <button type="button" id="dlgSay" class="needs-speech" style="display:none" title="Reads this out loud.">Read aloud</button>
     <button type="button" id="dlgClose" class="gold" title="Closes this pop-up.">Close</button>
   </div>
@@ -1526,6 +1619,92 @@ function cleanPlans(x){
   out.next_id = Math.max(maxId + 1, int(x.next_id, 1, 1e9) || 1);
   return out;
 }
+// ---------- Pastor's Desk: sermon and lesson outlines (JD 2026-11-30) ----------
+var SERMON_FIELDS = {title: 200, passage: 200, idea: 2000, p1: 20000, p2: 20000, p3: 20000, stories: 20000, apply: 20000};
+var MAX_SERMONS = 10000, MAX_BASKET = 100;
+// The verse list prints only in these free (public-domain) versions, so a handout can be copied with no limit.
+var FREE_TO_COPY = ['BSB', 'KJV', 'WEB', 'ASV', 'YLT', 'GNV', 'DRB'];
+var FREE_TO_COPY_NAMES = {BSB: 'Berean Standard Bible', KJV: 'King James Version', WEB: 'World English Bible',
+  ASV: 'American Standard Version (1901)', YLT: "Young's Literal Translation", GNV: 'Geneva Bible (1599)', DRB: 'Douay-Rheims Bible'};
+function newSermon(all, now){
+  var t = now && typeof now.getTime === 'function' ? now.getTime() : Date.now();
+  var id = Math.max(t, all.list.reduce(function(m, s){ return Math.max(m, s.id); }, 0) + 1);
+  var s = {id: id, created_at: nowStamp(now), updated_at: nowStamp(now), verses: []};
+  Object.keys(SERMON_FIELDS).forEach(function(k){ s[k] = ''; });
+  return s;
+}
+function cleanSermons(x){
+  var out = {cur: 0, list: []};
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return out;
+  var ids = new Set();
+  out.list = cleanList(Array.isArray(x.list) ? x.list.slice(-MAX_SERMONS) : null, MAX_SERMONS, function(s){
+    if (!s || typeof s !== 'object') return null;
+    var id = int(s.id, 1, 1e14);
+    if (id === null || ids.has(id)) return null;
+    ids.add(id);
+    var c = {id: id, created_at: str(s.created_at, 40), updated_at: str(s.updated_at, 40)};
+    Object.keys(SERMON_FIELDS).forEach(function(k){ c[k] = str(s[k], SERMON_FIELDS[k]); });
+    var seen = new Set();
+    c.verses = cleanList(s.verses, MAX_BASKET, function(v){
+      var r = cleanRef(v);
+      if (!r) return null;
+      var k = noteKey(r.book, r.chapter, r.verse);
+      if (seen.has(k)) return null;
+      seen.add(k);
+      return r;
+    });
+    return c;
+  });
+  var cur = int(x.cur, 1, 1e14);
+  out.cur = cur !== null && ids.has(cur) ? cur : (out.list.length ? out.list[out.list.length - 1].id : 0);
+  return out;
+}
+function sermonEmpty(s){
+  return !s.verses.length && Object.keys(SERMON_FIELDS).every(function(k){ return !String(s[k] || '').trim(); });
+}
+function sermonSame(a, b){
+  return Object.keys(SERMON_FIELDS).every(function(k){ return a[k] === b[k]; }) && a.verses.length === b.verses.length &&
+    a.verses.every(function(v, i){ return sameRef(v, b.verses[i]); });
+}
+// Adds a verse to an outline's verse list (changes the list). -> 'added', 'have', 'full' or 'bad'
+function basketAdd(list, ref){
+  var r = cleanRef(ref);
+  if (!r) return 'bad';
+  if (list.some(function(v){ return sameRef(v, r); })) return 'have';
+  if (list.length >= MAX_BASKET) return 'full';
+  list.push(r);
+  return 'added';
+}
+// Adds a loaded file's outlines to the ones here. Nothing is lost: when the same outline was changed in two
+// places, the newer keeps its place and the other is kept too, marked "(older copy)".
+function mergeSermons(cur, inc){
+  var list = cur.list.map(function(s){ return Object.assign({}, s, {verses: s.verses.slice()}); }), added = 0;
+  var top = list.concat(inc.list).reduce(function(m, s){ return Math.max(m, s.id); }, 0);
+  inc.list.forEach(function(s){
+    var at = -1;
+    list.forEach(function(x, i){ if (x.id === s.id) at = i; });
+    if (at < 0) { list.push(s); added++; return; }
+    var have = list[at];
+    if (sermonSame(have, s)) return;
+    var newer = (s.updated_at || '') > (have.updated_at || '') ? s : have, older = newer === s ? have : s;
+    var copy = Object.assign({}, older, {id: ++top, title: ((older.title || 'Untitled outline').slice(0, 180) + ' (older copy)')});
+    list[at] = Object.assign({}, newer, {id: have.id});
+    var keepCopy = !list.some(function(x){ return sermonSame(x, older) || sermonSame(x, copy); });
+    if (keepCopy) list.push(copy);
+    if (keepCopy || newer === s) added++;
+  });
+  return {cur: cur.cur || (list.length ? list[list.length - 1].id : 0), list: list, added: added};
+}
+// Quiet Time shows one commentary: the first of these that has a note on the verse.
+var QUIET_ORDER = ['spurgeon-tod', 'matthew-henry', 'burkitt', 'tyndale', 'jamieson-fausset-brown', 'pnt'];
+function pickQuietNote(notes){
+  var withText = (notes || []).filter(function(n){ return n && n.text; });
+  for (var i = 0; i < QUIET_ORDER.length; i++) {
+    var hit = withText.filter(function(n){ return n.id === QUIET_ORDER[i]; })[0];
+    if (hit) return hit;
+  }
+  return withText[0] || null;
+}
 var FILE_KIND = 'Jesus Bible Study notes';
 // A loaded file -> clean parts, or {error}. Anything unexpected is left out; nothing is ever run.
 function readNotesFile(text){
@@ -1536,13 +1715,14 @@ function readNotesFile(text){
     return {error: 'That file is not a notes file from this page.'};
   }
   return {notes: cleanNotes(obj.notes), noteHistory: cleanNoteHistory(obj.noteHistory), bookmarks: cleanBookmarks(obj.bookmarks),
-          history: cleanHistory(obj.history), plans: cleanPlans(obj.plans), memory: cleanMemory(obj.memory)};
+          history: cleanHistory(obj.history), plans: cleanPlans(obj.plans), memory: cleanMemory(obj.memory),
+          sermons: cleanSermons(obj.sermons)};
 }
 function sameRef(a, b){ return a.book === b.book && a.chapter === b.chapter && a.verse === b.verse; }
 // Adds a loaded file to what is here. Nothing is lost: when a verse has two different notes the
 // newer one is kept and the other goes into the old-wordings list.
 function mergeNotes(cur, inc){
-  var counts = {notes: 0, bookmarks: 0, memory: 0, plans: 0, history: 0};
+  var counts = {notes: 0, bookmarks: 0, memory: 0, plans: 0, history: 0, sermons: 0};
   var notes = Object.assign({}, cur.notes), hist = cur.noteHistory.slice();
   Object.keys(inc.notes).forEach(function(k){
     var a = notes[k], b = inc.notes[k], p = k.split('|');
@@ -1579,8 +1759,10 @@ function mergeNotes(cur, inc){
     inc.plans.progress.forEach(function(r){ if (r.plan_id === p.id) plans.progress.push({plan_id: newId, day: r.day, at: r.at}); });
     counts.plans++;
   });
+  var sm = mergeSermons(cur.sermons || cleanSermons(null), inc.sermons || cleanSermons(null));
+  counts.sermons = sm.added;
   return {merged: {notes: notes, noteHistory: hist.slice(-MAX_OLD_WORDINGS), bookmarks: bms.slice(0, 1000), memory: mem.slice(0, 500),
-                   history: histList.slice(0, 500), plans: plans}, counts: counts};
+                   history: histList.slice(0, 500), plans: plans, sermons: {cur: sm.cur, list: sm.list}}, counts: counts};
 }
 function historyAdd(list, ref, now){
   var day = dayStamp(now);
@@ -1805,7 +1987,10 @@ return {BOLLS: BOLLS, HELLOAO: HELLOAO, userError: userError, BOOKS: BOOKS, BOOK
   FILE_KIND: FILE_KIND, MAX_OLD_WORDINGS: MAX_OLD_WORDINGS, readNotesFile: readNotesFile, mergeNotes: mergeNotes, historyAdd: historyAdd,
   historySearch: historySearch, memoryOrder: memoryOrder, memoryLevel: memoryLevel,
   verseData: verseData, wordsData: wordsData, hebrewNtData: hebrewNtData, greekOtData: greekOtData,
-  commentaryData: commentaryData, crossrefsData: crossrefsData, passageData: passageData, searchData: searchData, wholeWords: wholeWords};
+  commentaryData: commentaryData, crossrefsData: crossrefsData, passageData: passageData, searchData: searchData, wholeWords: wholeWords,
+  SERMON_FIELDS: SERMON_FIELDS, MAX_BASKET: MAX_BASKET, FREE_TO_COPY: FREE_TO_COPY, FREE_TO_COPY_NAMES: FREE_TO_COPY_NAMES,
+  newSermon: newSermon, cleanSermons: cleanSermons, sermonEmpty: sermonEmpty, sermonSame: sermonSame, basketAdd: basketAdd,
+  mergeSermons: mergeSermons, QUIET_ORDER: QUIET_ORDER, pickQuietNote: pickQuietNote};
 })();
 // ==== LOGIC END ====
 
@@ -1864,7 +2049,8 @@ var DATA = {
   bookmarks: function(){ return L.cleanBookmarks(readJSON('bookmarks')); },
   history: function(){ return L.cleanHistory(readJSON('history')); },
   memory: function(){ return L.cleanMemory(readJSON('memory')); },
-  plans: function(){ return L.cleanPlans(readJSON('plans')); }
+  plans: function(){ return L.cleanPlans(readJSON('plans')); },
+  sermons: function(){ return L.cleanSermons(readJSON('sermons')); }
 };
 function saveData(k, v){
   var ok = writeJSON(k, v);
@@ -2168,7 +2354,7 @@ var NOTICES = {
   CEB: ['Scripture quotations from the COMMON ENGLISH BIBLE. © Copyright 2011 COMMON ENGLISH BIBLE. All rights reserved. Used by permission. (', 'www.CommonEnglishBible.com', 'https://www.commonenglishbible.com', ')'],
   CSB17: ['Scripture quotations marked CSB have been taken from the Christian Standard Bible®, Copyright © 2017 by Holman Bible Publishers. Used by permission. Christian Standard Bible® and CSB® are federally registered trademarks of Holman Bible Publishers.', '', '', '']
 };
-function noticeCodes(){ return [S.t1, S.t2].filter(function(c, i, a){ return has(NOTICES, c) && a.indexOf(c) === i; }); }
+function noticeCodes(){ return (document.body.classList.contains('lean') ? [S.t1] : [S.t1, S.t2]).filter(function(c, i, a){ return has(NOTICES, c) && a.indexOf(c) === i; }); }
 function noticeText(c){ var n = NOTICES[c]; return n[0] + n[1] + n[3]; }
 function drawNotices(){
   var box = $('vNotice'); clear(box);
@@ -2185,7 +2371,7 @@ function drawNotices(){
 }
 async function loadVerse(){
   drawNotices();
-  $('verseKicker').textContent = refText() + ' · two versions side by side';
+  $('verseKicker').textContent = kickerText();
   ['v1', 'v2'].forEach(function(id){ $(id).textContent = 'Loading…'; $(id).className = 'vtext loading'; });
   var g = S.gen;
   try {
@@ -2445,15 +2631,20 @@ function drawMac(m){
 function drawNotes(){
   stopReading();
   var grid = $('cmGrid'); clear(grid);
-  var shown = S.notes.filter(function(n){
-    if (!n.text) return S.filter === 'all';
-    if (S.filter === 'short') return n.words < 300;
-    if (S.filter === 'long') return n.words >= 300;
+  var lean = isLean() && !S.cmAll, pick = lean ? L.pickQuietNote(S.notes) : null;
+  if (lean && !pick) lean = false;          // nothing to pick (or it did not load): show the normal list and its messages
+  var filter = isLean() ? 'all' : S.filter; // the filter buttons are hidden in Quiet Time
+  var shown = lean ? (pick ? [pick] : []) : S.notes.filter(function(n){
+    if (!n.text) return filter === 'all';
+    if (filter === 'short') return n.words < 300;
+    if (filter === 'long') return n.words >= 300;
     return true;
   });
   var haveN = S.notes.filter(function(n){ return n.text; }).length;
   $('cmCount').textContent = haveN === 0 ? 'No commentary has a note on this verse.' :
     (haveN + ' commentar' + (haveN === 1 ? 'y has' : 'ies have') + ' a note on this verse. If a box has more to read, scroll inside it.');
+  if (lean && pick) $('cmCount').textContent = 'One commentary for your quiet time: ' + pick.name + '.' +
+    (haveN > 1 ? ' ' + (haveN - 1) + ' more ' + (haveN === 2 ? 'has' : 'have') + ' a note on this verse.' : '') + ' If the box has more to read, scroll inside it.';
   shown.forEach(function(n){
     var a = el('article', 'card cm');
     a.title = n.name + '’s whole note on this verse. Use the scroll bar on the right of the box to read all of it.';
@@ -2486,6 +2677,12 @@ function drawNotes(){
     a.appendChild(el('div', 'small', n.words.toLocaleString() + ' words' + (n.words > 120 ? ' · scroll down inside the box to read all of it' : '')));
     grid.appendChild(a);
   });
+  if (lean && pick && haveN > 1) {
+    var all = el('button', null, 'Show all ' + haveN + ' commentaries'); all.type = 'button';
+    all.title = 'Shows what every Bible teacher here wrote on this verse, not just one. The page stays in Quiet Time.';
+    all.addEventListener('click', function(){ S.cmAll = true; drawNotes(); });
+    grid.appendChild(all);
+  }
 }
 document.querySelectorAll('[data-filter]').forEach(function(b){
   b.addEventListener('click', function(){
@@ -2525,7 +2722,7 @@ function shownStamp(s){   // "2026-11-30 02:26" -> "Nov 30, 2026, 2:26 AM"
   return MONTHS[+m[2] - 1] + ' ' + (+m[3]) + ', ' + m[1] + ', ' + h + ':' + m[5] + ' ' + ap;
 }
 function loadNote(){
-  $('noteLabel').textContent = 'My notes on ' + refText();
+  $('noteLabel').textContent = noteLabelText();
   setNoteStatus('');
   var n = DATA.notes()[L.noteKey(S.book, S.chapter, S.verse)];
   $('note').value = n ? n.note : ''; S.savedNote = n ? n.note : ''; S.savedAt = n ? n.updated_at : '';
@@ -2706,7 +2903,7 @@ function recordHistory(){
 function plural(n, one, many){ return n.toLocaleString() + ' ' + (n === 1 ? one : (many || one + 's')); }
 function allMyData(){
   return {notes: DATA.notes(), noteHistory: DATA.noteHistory(), bookmarks: DATA.bookmarks(), history: DATA.history(),
-          plans: DATA.plans(), memory: DATA.memory()};
+          plans: DATA.plans(), memory: DATA.memory(), sermons: DATA.sermons()};
 }
 $('exportBtn').addEventListener('click', function(){
   var d = allMyData();
@@ -2729,24 +2926,28 @@ $('importFile').addEventListener('change', function(){
   if (f.size > 5000000) { setNoteStatus('That file is too big to be a notes file from this page.'); return; }
   var reader = new FileReader();
   reader.onload = function(){
+    saveSermonNow();
     var got = L.readNotesFile(String(reader.result || ''));
     if (got.error) { setNoteStatus(got.error); return; }
     var cur = allMyData();
     var keys = Object.keys(got.notes);
     var differ = keys.filter(function(k){ return cur.notes[k] && cur.notes[k].note !== got.notes[k].note; }).length;
     var ask = 'This file has ' + plural(keys.length, 'note') + ', ' + plural(got.bookmarks.length, 'bookmark') + ', ' +
-      plural(got.memory.length, 'memory verse') + ' and ' + plural(got.plans.plans.length, 'reading plan') + '.\n\n' +
+      plural(got.memory.length, 'memory verse') + ', ' + plural(got.plans.plans.length, 'reading plan') + ' and ' +
+      plural(got.sermons.list.length, 'sermon outline') + '.\n\n' +
       (differ ? plural(differ, 'of your verses has', 'of your verses have') + ' a different note here; the newer one will be kept and the other wording goes to Older wordings.\n\n' : '') +
       'Nothing here is removed. Go on?';
     if (!confirm(ask)) { setNoteStatus('Nothing was loaded from the file.'); return; }
+    cur = allMyData();                          // another tab may have saved while the box was open
     var m = L.mergeNotes(cur, got);
     var ok = true;
-    ['notes', 'noteHistory', 'bookmarks', 'history', 'plans', 'memory'].forEach(function(k){ ok = saveData(k, m.merged[k]) && ok; });
+    ['notes', 'noteHistory', 'bookmarks', 'history', 'plans', 'memory', 'sermons'].forEach(function(k){ ok = saveData(k, m.merged[k]) && ok; });
     var c = m.counts;
     if ($('note').value === S.savedNote) loadNote();     // first, so the message below stays on screen
     drawPlanFromStore();
+    drawSermon(true);
     setNoteStatus('Loaded from the file: ' + c.notes + ' note' + (c.notes === 1 ? '' : 's') + ', ' + c.bookmarks + ' bookmark' + (c.bookmarks === 1 ? '' : 's') +
-      ', ' + c.memory + ' memory verse' + (c.memory === 1 ? '' : 's') + ', ' + c.plans + ' reading plan' + (c.plans === 1 ? '' : 's') + '.' +
+      ', ' + c.memory + ' memory verse' + (c.memory === 1 ? '' : 's') + ', ' + c.plans + ' reading plan' + (c.plans === 1 ? '' : 's') + ', ' + c.sermons + ' sermon outline' + (c.sermons === 1 ? '' : 's') + '.' +
       (ok ? '' : ' This web browser will not keep them after you close the page.'));
   };
   reader.onerror = function(){ setNoteStatus('That file could not be read.'); };
@@ -2834,6 +3035,7 @@ function openDialog(title, body, sayable, findText, studyRef){
   $('dlgTitle').textContent = title; $('dlgBody').textContent = body; dlgText = body;
   dlgStudyRef = studyRef || null;
   $('dlgStudy').style.display = dlgStudyRef ? '' : 'none';
+  $('dlgAdd').style.display = dlgStudyRef && S.mode === 'desk' ? '' : 'none';
   if (dlgStudyRef) $('dlgStudy').textContent = 'Study ' + dlgStudyRef.book + ' ' + dlgStudyRef.chapter + ':' + dlgStudyRef.verse + ' on this page';
   $('dlgSay').style.display = sayable ? '' : 'none';
   dlgFindText = findText || '';
@@ -2979,7 +3181,7 @@ $('printBtn').addEventListener('click', function(){
   var ps = $('printSheet'); clear(ps);
   ps.appendChild(el('h1', null, refText()));
   ps.appendChild(el('p', 'psmall', 'Bible Study sheet · printed ' + new Date().toLocaleDateString(undefined, {year: 'numeric', month: 'long', day: 'numeric'})));
-  [1, 2].forEach(function(n){
+  (isLean() ? [1] : [1, 2]).forEach(function(n){
     ps.appendChild(el('h2', null, $('c' + n).textContent + (versionName($('c' + n).textContent) ? ' — ' + versionName($('c' + n).textContent) : '')));
     ps.appendChild(el('p', 'pv', $('v' + n).textContent));
   });
@@ -3070,7 +3272,7 @@ function drawPlanFromStore(){
   var cur = L.currentPlan(st, today);
   PLAN = cur ? L.planView(st, cur, today) : null;
   STOPPED = L.stoppedPlans(st);
-  drawPlan(); drawStopped();
+  drawPlan(); drawStopped(); drawQuietStart();
 }
 function drawPlan(){
   var card = $('planCard');
@@ -3269,6 +3471,7 @@ async function goTo(book, chapter, verse, step){
   if (!(await noteGuard())) return false;
   var here = {book: S.book, chapter: S.chapter, verse: S.verse};
   var moving = here.book !== book || here.chapter !== chapter || here.verse !== verse;
+  if (moving) S.cmAll = false;               // Quiet Time: each new verse starts with one commentary again
   if (S.started && moving && !step) S.prevPlace = here;
   if (S.listening) { try { S.recog.stop(); } catch (e) {} micOff(''); }
   stopReading();
@@ -3304,7 +3507,235 @@ function goTyped(){
   goTo(p[0], p[1], p[2]);
 }
 $('goBtn').addEventListener('click', goTyped);
-$('welcomeOk').addEventListener('click', function(){ setPref('welcomed', true); $('welcome').classList.remove('show'); });
+// ---------- Two ways in: Quiet Time and Pastor's Desk (JD 2026-11-30) ----------
+// One page. Quiet Time is calm, for one person's daily reading; Pastor's Desk shows every tool plus a sermon
+// outline. Switching only changes what shows on the screen: nothing anyone wrote is changed or removed.
+var MODES = {quiet: 'Quiet Time', desk: "Pastor's Desk"};
+function isLean(){ return document.body.classList.contains('lean'); }
+function kickerText(){ return refText() + (isLean() ? '' : ' · two versions side by side'); }
+function noteLabelText(){ return (S.mode === 'quiet' ? 'My notes and prayers on ' : 'My notes on ') + refText(); }
+function applyMode(mode, more){
+  S.mode = has(MODES, mode) ? mode : 'desk';
+  S.more = S.mode === 'quiet' && more === true;
+  var b = document.body, lean = S.mode === 'quiet' && !S.more;
+  b.classList.toggle('mode-quiet', S.mode === 'quiet');
+  b.classList.toggle('mode-desk', S.mode === 'desk');
+  b.classList.toggle('lean', lean);
+  $('modeName').textContent = MODES[S.mode];
+  var other = S.mode === 'quiet' ? 'desk' : 'quiet';
+  $('modeBtn').textContent = '⇄ Switch to ' + MODES[other];
+  $('modeBtn').title = other === 'desk' ?
+    "Changes this page to the Pastor's Desk: two Bibles side by side, the Greek and Hebrew words, the verses that go with each one, every commentary, and a sermon outline you can print. Nothing you wrote is changed. You can switch back any time." :
+    'Changes this page to Quiet Time: one Bible in big print, one easy commentary, and your notes and prayers. Nothing you wrote is changed or lost, your sermon outlines too. You can switch back any time.';
+  $('quietMoreBtn').textContent = S.more ? '− Fewer study tools' : '+ More study tools';
+  $('quietMoreBtn').setAttribute('aria-expanded', S.more ? 'true' : 'false');
+  $('quietMoreBtn').title = S.more ? 'Tucks the deeper study tools away again, so the page is calm and simple. Nothing is changed.' :
+    'Shows the deeper study tools on this page: a second Bible version, the Greek and Hebrew words, the verses that go with this one, and every commentary. Click again to tuck them away.';
+  $('verseCard').title = lean ? 'The verse in your Bible version, in big print.' : 'The verse in the two Bible versions you picked at the top, side by side.';
+  if ($('verseKicker').textContent.indexOf(refText()) === 0) $('verseKicker').textContent = kickerText();
+  if (S.started) $('noteLabel').textContent = noteLabelText();
+  drawNotices();
+  drawQuietStart();
+  drawSermon();
+  if (S.notes && S.notes.length) drawNotes();
+}
+function chooseMode(mode){
+  setPref('mode', mode); setPref('welcomed', true);
+  $('welcome').classList.remove('show');
+  S.cmAll = false;
+  applyMode(mode, readPrefs().quietMore === true);
+  showToast(mode === 'quiet' ?
+    'Quiet Time is on: one Bible in big print, one easy commentary, and your notes and prayers. For the deeper tools, press More study tools under the verse. To change screens, use the button at the top.' :
+    "Pastor's Desk is on: every study tool, plus your sermon outline further down the page. Press Add this verse to my sermon under any verse to put it on your verse list. To change screens, use the button at the top.");
+}
+$('pickQuiet').addEventListener('click', function(){ chooseMode('quiet'); });
+$('pickDesk').addEventListener('click', function(){ chooseMode('desk'); });
+$('modeBtn').addEventListener('click', function(){ saveSermonNow(); chooseMode(S.mode === 'quiet' ? 'desk' : 'quiet'); });
+$('quietMoreBtn').addEventListener('click', function(){ setPref('quietMore', !S.more); applyMode(S.mode, !S.more); });
+function drawQuietStart(){
+  $('quietStart').classList.toggle('need', !VIEW_CM && S.mode === 'quiet' && !PLAN && readPrefs().qsHidden !== true);
+}
+$('qsPlan').addEventListener('click', function(){ $('planBtn').click(); });
+$('qsVotd').addEventListener('click', function(){ $('votdBtn').click(); });
+$('qsHide').addEventListener('click', function(){
+  setPref('qsHidden', true); drawQuietStart();
+  showToast('That box will not show again. The Reading plan and Verse of the Day buttons are with the study tools at the top.');
+});
+
+// ---------- Pastor's Desk: the sermon or lesson outline ----------
+var SM_INPUTS = {title: 'smTitle', passage: 'smPassage', idea: 'smIdea', p1: 'smP1', p2: 'smP2', p3: 'smP3', stories: 'smStories', apply: 'smApply'};
+var smTimer = null, smDirty = {};   // smDirty: the boxes typed in since the last save
+function sermons(){ return L.cleanSermons(readJSON('sermons')); }
+function smFind(all){ return all.list.filter(function(s){ return s.id === S.smId; })[0] || null; }
+function smName(s){ return (s.title.trim() || 'Untitled outline').slice(0, 80); }
+// force: also refill the box the cursor is in (used when a different outline is opened)
+// skip: boxes still being typed in, left as they are
+function drawSermon(force, skip){
+  if (VIEW_CM) return;
+  var all = sermons(), s = smFind(all);
+  Object.keys(SM_INPUTS).forEach(function(k){
+    var f = $(SM_INPUTS[k]);
+    if (skip && has(skip, k)) return;
+    if (force === true || document.activeElement !== f) f.value = s ? s[k] : '';
+  });
+  $('smSaved').textContent = s && s.updated_at ? 'Saved as you type · last change ' + shownStamp(s.updated_at) : 'Saved as you type, in this web browser on this computer.';
+  drawSmVerses(s); drawSmPick(all); drawSmVer();
+}
+// Saves what was typed, but only when something was typed since the last save (a pending edit).
+function saveSermonNow(){
+  if (!smTimer) return;
+  clearTimeout(smTimer); smTimer = null;
+  var keys = Object.keys(smDirty), vals = {}, blank = true;
+  smDirty = {};
+  keys.forEach(function(k){ vals[k] = $(SM_INPUTS[k]).value.slice(0, L.SERMON_FIELDS[k]); if (vals[k].trim()) blank = false; });
+  var all = sermons(), s = smFind(all);
+  if (!s) {
+    if (blank) return;
+    s = L.newSermon(all, new Date()); all.list.push(s); S.smId = s.id;
+  }
+  if (keys.every(function(k){ return s[k] === vals[k]; })) { $('smSaved').textContent = 'Saved.'; return; }
+  keys.forEach(function(k){ s[k] = vals[k]; });
+  s.updated_at = L.nowStamp(); all.cur = S.smId;
+  $('smSaved').textContent = saveData('sermons', all) ? 'Saved · ' + shownStamp(s.updated_at) :
+    'This web browser did not keep this outline. Press Save my notes to a file at the top, so nothing is lost.';
+  drawSmPick(all);
+}
+Object.keys(SM_INPUTS).forEach(function(k){
+  $(SM_INPUTS[k]).addEventListener('input', function(){
+    smDirty[k] = true;
+    clearTimeout(smTimer); $('smSaved').textContent = 'Saving…';
+    smTimer = setTimeout(saveSermonNow, 700);
+  });
+});
+// Changes the outline's verse list, then saves and redraws.
+function smEdit(fn){
+  saveSermonNow();
+  var all = sermons(), s = smFind(all);
+  if (!s) { s = L.newSermon(all, new Date()); all.list.push(s); S.smId = s.id; }
+  var said = fn(s);
+  s.updated_at = L.nowStamp(); all.cur = S.smId;
+  if (!saveData('sermons', all)) showToast('This web browser did not keep that change. Press Save my notes to a file at the top, so nothing is lost.');
+  drawSermon();
+  return said;
+}
+function drawSmVerses(s){
+  var box = $('smVerses'); clear(box);
+  var list = s ? s.verses : [];
+  $('smCount').textContent = list.length ? '(' + plural(list.length, 'verse') + ')' : '';
+  if (!list.length) { box.appendChild(el('span', 'hint', 'No verses yet.')); return; }
+  list.forEach(function(v){
+    var r = v.book + ' ' + v.chapter + ':' + v.verse, wrap = el('span', 'smchip');
+    var b = el('button', null, r); b.type = 'button';
+    b.title = 'Opens ' + r + ' at the top of this page, to study it.';
+    b.addEventListener('click', function(){ goTo(v.book, v.chapter, v.verse); window.scrollTo({top: 0, behavior: 'smooth'}); });
+    var x = el('button', 'smx', '×'); x.type = 'button';
+    x.title = 'Takes ' + r + ' off this verse list. Nothing else changes, and you can add it again any time.';
+    x.setAttribute('aria-label', 'Take ' + r + ' off the verse list');
+    x.addEventListener('click', function(){
+      smEdit(function(s){ s.verses = s.verses.filter(function(y){ return !(y.book === v.book && y.chapter === v.chapter && y.verse === v.verse); }); });
+    });
+    wrap.appendChild(b); wrap.appendChild(x); box.appendChild(wrap);
+  });
+}
+function addToSermon(r){
+  var name = r.book + ' ' + r.chapter + ':' + r.verse;
+  var res = smEdit(function(s){ return L.basketAdd(s.verses, r); });
+  if (res === 'have') showToast(name + ' is already on the verse list of your sermon outline.');
+  else if (res === 'full') showToast('Your verse list is full (' + L.MAX_BASKET + ' verses). Take one off before adding more.');
+  else if (res === 'added') showToast('Added ' + name + ' to the verse list of your sermon outline, further down the page.');
+}
+// another tab changed the outlines: show the new words, except in a box this tab is still typing in
+window.addEventListener('storage', function(e){
+  if (VIEW_CM || e.key !== PREFIX + 'sermons') return;
+  var all = sermons();
+  if (!smTimer && !all.list.some(function(s){ return s.id === S.smId; })) S.smId = all.cur;
+  drawSermon(true, smDirty);
+});
+$('addSermonBtn').addEventListener('click', function(){ addToSermon({book: S.book, chapter: S.chapter, verse: S.verse}); });
+$('dlgAdd').addEventListener('click', function(){ if (dlgStudyRef) addToSermon(dlgStudyRef); });
+$('sermonBtn').addEventListener('click', function(){
+  $('deskCard').scrollIntoView({behavior: 'smooth', block: 'start'});
+  try { $('smTitle').focus({preventScroll: true}); } catch (e) {}
+});
+$('smNew').addEventListener('click', function(){
+  saveSermonNow();
+  var all = sermons(), s = smFind(all);
+  if (s && L.sermonEmpty(s)) { showToast('This outline is already empty and ready to fill in.'); $('smTitle').focus(); return; }
+  var n = L.newSermon(all, new Date()); all.list.push(n); all.cur = S.smId = n.id;
+  saveData('sermons', all);
+  drawSermon(true); $('smTitle').focus();
+  showToast(s ? 'A new, empty outline is ready. The one before is kept: open it again from My outlines.' : 'A new, empty outline is ready.');
+});
+function drawSmPick(all){
+  var sel = $('smPick'); clear(sel);
+  var list = all.list.slice().sort(function(a, b){ var x = a.updated_at || '', y = b.updated_at || ''; return x < y ? 1 : x > y ? -1 : 0; });
+  sel.disabled = !list.length;
+  if (!list.length) { var o0 = el('option', null, 'None yet'); o0.value = ''; sel.appendChild(o0); return; }
+  if (!list.some(function(s){ return s.id === S.smId; })) { var o1 = el('option', null, 'Pick an outline'); o1.value = ''; sel.appendChild(o1); }
+  list.forEach(function(s){
+    var o = el('option', null, smName(s) + (s.updated_at ? ' · ' + shownStamp(s.updated_at) : ''));
+    o.value = String(s.id); if (s.id === S.smId) o.selected = true;
+    sel.appendChild(o);
+  });
+}
+$('smPick').addEventListener('change', function(){
+  var id = Number(this.value); if (!id) return;
+  saveSermonNow();
+  var all = sermons();
+  if (!all.list.some(function(s){ return s.id === id; })) return;
+  S.smId = id; all.cur = id; saveData('sermons', all);
+  drawSermon(true);
+});
+function smVerCode(){
+  var v = readPrefs().smVer;
+  if (L.FREE_TO_COPY.indexOf(v) >= 0) return v;
+  return L.FREE_TO_COPY.indexOf(S.t1) >= 0 ? S.t1 : 'BSB';
+}
+function drawSmVer(){
+  var sel = $('smVer');
+  if (!sel.options.length) L.FREE_TO_COPY.forEach(function(c){ var o = el('option', null, c + ' — ' + L.FREE_TO_COPY_NAMES[c]); o.value = c; sel.appendChild(o); });
+  sel.value = smVerCode();
+}
+$('smVer').addEventListener('change', function(){ if (L.FREE_TO_COPY.indexOf(this.value) >= 0) setPref('smVer', this.value); });
+$('smPrint').addEventListener('click', async function(){
+  saveSermonNow();
+  var s = smFind(sermons());
+  if (!s || L.sermonEmpty(s)) { showToast('This outline is empty. Type a title or a point, or add a verse, then print.'); return; }
+  var btn = this, tr = smVerCode(), texts = {}, chapters = {};
+  btn.disabled = true; btn.textContent = 'Getting the verses…';
+  s.verses.forEach(function(v){ chapters[v.book + '|' + v.chapter] = v; });
+  var keys = Object.keys(chapters);
+  for (var i = 0; i < keys.length; i++) {
+    var v = chapters[keys[i]], got = null;
+    try { got = await API.chapter(tr, L.BOOK_NUM[v.book], v.chapter); } catch (e) { got = null; }
+    (got || []).forEach(function(x){ texts[v.book + '|' + v.chapter + '|' + x.verse] = L.cleanVerseText(x.text); });
+  }
+  btn.disabled = false; btn.textContent = '🖨 Print outline and verses';
+  var ps = $('printSheet'); clear(ps);
+  ps.appendChild(el('h1', null, s.title.trim() || 'Sermon outline'));
+  ps.appendChild(el('p', 'psmall', "Pastor's Desk outline · printed " + new Date().toLocaleDateString(undefined, {year: 'numeric', month: 'long', day: 'numeric'})));
+  [['passage', 'Bible passage'], ['idea', 'Main idea'], ['p1', 'Point 1'], ['p2', 'Point 2'], ['p3', 'Point 3'],
+   ['stories', 'Stories and examples'], ['apply', 'How to live it out']].forEach(function(f){
+    var t = s[f[0]].trim(); if (!t) return;
+    ps.appendChild(el('h2', null, f[1]));
+    var p = el('p', null, t); p.style.whiteSpace = 'pre-line'; ps.appendChild(p);
+  });
+  var missing = 0;
+  if (s.verses.length) {
+    ps.appendChild(el('h2', null, 'Verses (' + L.FREE_TO_COPY_NAMES[tr] + ')'));
+    s.verses.forEach(function(v){
+      var t = texts[v.book + '|' + v.chapter + '|' + v.verse];
+      if (!t) missing++;
+      var p = el('p'); p.appendChild(el('b', null, v.book + ' ' + v.chapter + ':' + v.verse + ' '));
+      p.appendChild(document.createTextNode(t || '(could not be loaded right now)')); ps.appendChild(p);
+    });
+    ps.appendChild(el('p', 'psmall', 'Verses from the ' + L.FREE_TO_COPY_NAMES[tr] + ', which is in the public domain' +
+      (tr === 'KJV' ? ' in most countries (in the United Kingdom it is under the Crown\'s rights)' : '') +
+      ', so this sheet may be copied and handed out. Bible words from bolls.life.'));
+  }
+  if (missing) showToast(plural(missing, 'verse') + ' could not be loaded, so the sheet says so. Wait a minute and print again.');
+  try { window.print(); } catch (e) { showToast('This web browser could not open its printer window.'); }
+});
 // ---------- Every book of the Bible, under the gold verse box (JD 2026-11-30) ----------
 // Verse counts are the King James Version's, counted from bolls.life's KJV text (Esther's Greek additions
 // left out) and the same 66 numbers from bible.helloao.org: 31,102 verses. Book names and chapters are this
@@ -3479,6 +3910,7 @@ $('readBtn').addEventListener('click', function(){
 });
 document.querySelectorAll('dialog').forEach(function(d){ d.addEventListener('close', stopReading); });
 window.addEventListener('pagehide', function(){
+  saveSermonNow();
   stopReading();
   if (VIEW_CM) { try { if (window.opener) window.opener.postMessage({jbs: 1, type: 'bye'}, '*'); } catch (e) {} }
 });
@@ -3493,7 +3925,9 @@ window.addEventListener('hashchange', function(){
   var p = L.parseRef(raw);
   if (p) goTo(p[0], p[1], p[2]);
 });
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'hidden') saveSermonNow(); });
 window.addEventListener('beforeunload', function(e){
+  saveSermonNow();
   if (!VIEW_CM && S.started && $('note').value !== S.savedNote) { e.preventDefault(); e.returnValue = ''; }
 });
 
@@ -3513,7 +3947,9 @@ window.addEventListener('beforeunload', function(e){
     return;
   }
   var prefs = readPrefs();
-  if (prefs.welcomed !== true) $('welcome').classList.add('show');
+  if (!has(MODES, prefs.mode)) $('welcome').classList.add('show');
+  S.smId = sermons().cur;
+  applyMode(prefs.mode, prefs.quietMore === true);
   S.t1 = L.CODE_RE.test(String(prefs.t1 || '')) ? prefs.t1 : 'NASB';
   S.t2 = L.CODE_RE.test(String(prefs.t2 || '')) ? prefs.t2 : 'CEB';
   S.versions = await loadVersions();
